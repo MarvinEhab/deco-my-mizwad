@@ -48,7 +48,8 @@ export function MangerScene({
   const [page, setPage] = useState(0);
   const pageSize = 30;
   const pageCount = Math.max(1, Math.ceil(slots.length / pageSize));
-  const visible = slots.slice(page * pageSize, (page + 1) * pageSize);
+  const currentPage = Math.min(page, pageCount - 1);
+  const visible = slots.slice(currentPage * pageSize, (currentPage + 1) * pageSize);
   const warmth = slots.length >= 30 ? 3 : slots.length >= 15 ? 2 : slots.length >= 5 ? 1 : 0;
   const revealTime = new Date(revealAt).getTime();
   const approachStart = revealTime - 14 * 86_400_000;
@@ -99,9 +100,9 @@ export function MangerScene({
       </div>
       {slots.length > pageSize ? (
         <div className="flex items-center justify-between gap-3" aria-label={t("decorations")}>
-          <button type="button" className="rounded-lg border border-wood/40 px-3 py-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-midnight" onClick={() => setPage((value) => (value - 1 + pageCount) % pageCount)}>{t("previous")}</button>
-          <span aria-live="polite">{t("page", { page: page + 1, pages: pageCount })}</span>
-          <button type="button" className="rounded-lg border border-wood/40 px-3 py-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-midnight" onClick={() => setPage((value) => (value + 1) % pageCount)}>{t("next")}</button>
+          <button type="button" className="rounded-lg border border-wood/40 px-3 py-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-midnight" onClick={() => setPage((currentPage - 1 + pageCount) % pageCount)}>{t("previous")}</button>
+          <span aria-live="polite">{t("page", { page: currentPage + 1, pages: pageCount })}</span>
+          <button type="button" className="rounded-lg border border-wood/40 px-3 py-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-midnight" onClick={() => setPage((currentPage + 1) % pageCount)}>{t("next")}</button>
         </div>
       ) : null}
     </section>
