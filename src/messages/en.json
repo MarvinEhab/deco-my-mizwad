@@ -32,7 +32,33 @@
   },
   "Manger": {
     "messageCount": "{count} messages",
-    "leaveTitle": "Leave a message"
+    "leaveTitle": "Leave a message",
+    "sealed": "Messages are sealed until the reveal.",
+    "countdown": "Time until the reveal",
+    "days": "days",
+    "hours": "hours",
+    "minutes": "minutes",
+    "seconds": "seconds",
+    "scene": "Nativity manger scene",
+    "decorations": "Message decorations",
+    "previous": "Previous decorations",
+    "next": "Next decorations",
+    "page": "Page {page} of {pages}",
+    "revealTitle": "Messages are open",
+    "verse": "",
+    "readMessages": "Read messages",
+    "messageList": "All messages",
+    "anonymous": "Anonymous",
+    "delete": "Delete message",
+    "report": "Report message",
+    "deleted": "Message deleted.",
+    "reported": "Message reported.",
+    "actionFailed": "That action could not be completed.",
+    "share": "Share manger",
+    "copy": "Copy link",
+    "copied": "Link copied",
+    "whatsapp": "Share on WhatsApp",
+    "createYourOwn": "Create your own manger"
   },
   "Message": {
     "nameOptional": "Your name (optional)",
@@ -40,7 +66,7 @@
     "body": "Your message",
     "sending": "Sending…",
     "submit": "Send message",
-    "sent": "Your message was received. It will stay sealed until the reveal.",
+    "sent": "Your message was received.",
     "rateLimited": "The message limit was reached. Please try again later.",
     "failed": "The message could not be sent. Please try again.",
     "decorations": {
@@ -50,5 +76,10 @@
       "leaf": "Leaf",
       "candle": "Candle"
     }
+  },
+  "Privacy": {
+    "title": "Privacy",
+    "body": "We do not ask for email addresses or phone numbers. Messages stay sealed on the server until the reveal and can then be read only by the manger owner. Visitor network addresses are not stored; a salted hash is used only to limit spam. Owners can delete messages and anyone who can read a message can report it.",
+    "back": "Back to home"
   }
 }

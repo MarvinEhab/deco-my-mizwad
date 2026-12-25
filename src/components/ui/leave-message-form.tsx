@@ -12,6 +12,7 @@ export function LeaveMessageForm({ slug }: LeaveMessageFormProps) {
   const [body, setBody] = useState("");
   const [decoration, setDecoration] = useState<DecorationType>(decorationTypes[0]);
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error" | "limited">("idle");
+  const characterCount = Array.from(new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(body)).length;
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -80,6 +81,7 @@ export function LeaveMessageForm({ slug }: LeaveMessageFormProps) {
           rows={5}
           className="resize-y rounded-xl border border-wood/40 bg-white px-4 py-3"
         />
+        <span className="text-sm" aria-live="polite">{characterCount}/500</span>
       </label>
       <button
         disabled={status === "sending"}

@@ -49,6 +49,7 @@ export type MangerSummary = {
   revealAt: Date;
   messageCount: number;
   decorationTypes: string[];
+  decorationSlots: { id: string; type: string }[];
 };
 
 export type RevealedMessage = {
@@ -90,7 +91,13 @@ export async function getMangerSummary<TQueryResult extends PgQueryResultHKT>(
     .where(eq(mangers.slug, slug))
     .groupBy(mangers.id)
     .limit(1);
-  return summary;
+  if (!summary) return undefined;
+  const decorationSlots = await database
+    .select({ id: messages.id, type: messages.decoration })
+    .from(messages)
+    .where(eq(messages.mangerId, summary.id))
+    .orderBy(messages.createdAt);
+  return { ...summary, decorationSlots };
 }
 
 export async function getMangerViewData<TQueryResult extends PgQueryResultHKT>(

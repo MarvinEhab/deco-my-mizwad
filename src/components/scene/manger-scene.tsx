@@ -1,0 +1,57 @@
+"use client";
+
+import { useState } from "react";
+import { useTranslations } from "next-intl";
+
+export type DecorationSlot = { id: string; type: string };
+
+const symbols: Record<string, string> = {
+  star: "✦",
+  orb: "●",
+  ribbon: "❋",
+  leaf: "❧",
+  candle: "✧",
+};
+
+export function MangerScene({ slots }: { slots: DecorationSlot[] }) {
+  const t = useTranslations("Manger");
+  const [page, setPage] = useState(0);
+  const pageSize = 30;
+  const pageCount = Math.max(1, Math.ceil(slots.length / pageSize));
+  const visible = slots.slice(page * pageSize, (page + 1) * pageSize);
+
+  return (
+    <section className="grid gap-3" aria-label={t("scene")}>
+      <div className="scene-diorama relative isolate mx-auto aspect-[4/5] w-full max-w-sm overflow-hidden rounded-[2rem] border border-gold/40 bg-[#17264b] shadow-xl" role="img" aria-label={t("scene")}>
+        <div className="scene-stars absolute inset-0" aria-hidden="true" />
+        <div className="scene-moon absolute start-[12%] top-[16%] size-12 rounded-full bg-gold/90 blur-[1px]" aria-hidden="true" />
+        <svg className="absolute inset-x-0 bottom-0 h-[72%] w-full" viewBox="0 0 390 430" preserveAspectRatio="none" aria-hidden="true">
+          <path fill="#263b35" d="M0 114 74 30l70 96 82-82 85 89 79-60v357H0Z" />
+          <path fill="#6b4226" d="M0 180 195 15l195 165v250H0Z" />
+          <path fill="#3d2b25" d="M51 193 195 70l144 123v237H51Z" />
+          <path fill="#f6ebd4" d="M87 208 195 111l108 97v222H87Z" />
+          <path fill="#d9a75a" d="M69 355q125-48 252 0v75H69Z" />
+          <path fill="#8b5a31" d="M98 282h194v133H98z" />
+          <path fill="#d9a75a" d="M82 351q113-59 226 0v21q-113-58-226 0Z" />
+          <path fill="#6b4226" d="m63 364 264 0v18H63z" />
+          <path fill="#e8b64c" d="M195 145 178 183l17-7 17 7z" />
+        </svg>
+        <div className="pointer-events-none absolute inset-x-[18%] bottom-[17%] grid grid-cols-6 gap-2" aria-hidden="true">
+          {visible.map((slot, index) => (
+            <span key={slot.id} className={`grid aspect-square place-items-center rounded-full border border-gold/70 bg-midnight/80 text-lg text-gold shadow ${index % 3 === 1 ? "-translate-y-2" : ""}`}>
+              {symbols[slot.type] ?? "✦"}
+            </span>
+          ))}
+        </div>
+        <p className="absolute inset-x-0 bottom-2 text-center text-xs text-parchment">{t("scene")}</p>
+      </div>
+      {slots.length > pageSize ? (
+        <div className="flex items-center justify-between gap-3" aria-label={t("decorations")}>
+          <button type="button" className="rounded-lg border border-wood/40 px-3 py-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-midnight" onClick={() => setPage((value) => (value - 1 + pageCount) % pageCount)}>{t("previous")}</button>
+          <span aria-live="polite">{t("page", { page: page + 1, pages: pageCount })}</span>
+          <button type="button" className="rounded-lg border border-wood/40 px-3 py-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-midnight" onClick={() => setPage((value) => (value + 1) % pageCount)}>{t("next")}</button>
+        </div>
+      ) : null}
+    </section>
+  );
+}
