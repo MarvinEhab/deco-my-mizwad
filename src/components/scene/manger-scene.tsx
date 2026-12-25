@@ -7,20 +7,31 @@ import { useTranslations } from "next-intl";
 export type DecorationSlot = { id: string; type: string };
 
 const symbols: Record<string, string> = {
+  lamb: "🐑",
+  dove: "🕊️",
+  candle: "🕯️",
+  bell: "🔔",
+  straw: "🌾",
+  gold: "✨",
+  frankincense: "🌿",
+  myrrh: "🌹",
+  staff: "⚕",
+  kahk: "🍪",
   star: "✦",
   orb: "●",
   ribbon: "❋",
   leaf: "❧",
-  candle: "✧",
 };
 
 export function MangerScene({
   slots,
   revealAt,
+  revealed,
   onSelect,
 }: {
   slots: DecorationSlot[];
   revealAt: string;
+  revealed: boolean;
   onSelect?: (id: string) => void;
 }) {
   const t = useTranslations("Manger");
@@ -34,22 +45,30 @@ export function MangerScene({
     () => Date.now(),
     () => 0,
   );
-  const revealed = now > 0 && now >= new Date(revealAt).getTime();
   const [page, setPage] = useState(0);
   const pageSize = 30;
   const pageCount = Math.max(1, Math.ceil(slots.length / pageSize));
   const visible = slots.slice(page * pageSize, (page + 1) * pageSize);
+  const warmth = slots.length >= 30 ? 3 : slots.length >= 15 ? 2 : slots.length >= 5 ? 1 : 0;
+  const revealTime = new Date(revealAt).getTime();
+  const approachStart = revealTime - 14 * 86_400_000;
+  const approachProgress = now > 0
+    ? Math.min(1, Math.max(0, Math.floor((now - approachStart) / 86_400_000) / 14))
+    : 0;
 
   return (
     <section className="grid gap-3" aria-label={t("scene")}>
-      <div className="scene-diorama relative isolate mx-auto aspect-[4/5] w-full max-w-sm overflow-hidden rounded-[2rem] border border-gold/40 bg-[#17264b] shadow-xl" role="img" aria-label={t("scene")}>
+      <div className={`scene-diorama scene-warm-${warmth} relative isolate mx-auto aspect-[4/5] w-full max-w-sm overflow-hidden rounded-[2rem] border border-gold/40 bg-[#17264b] shadow-xl`} role="group" aria-label={t("scene")}>
         <div className="scene-stars absolute inset-0" aria-hidden="true" />
         <div className="scene-moon absolute start-[12%] top-[16%] size-12 rounded-full bg-gold/90 blur-[1px]" aria-hidden="true" />
+        <div className={`scene-glow scene-glow-${warmth}`} aria-hidden="true" />
         <motion.span
           aria-hidden="true"
           className="absolute start-[18%] top-[44%] z-10 text-3xl text-gold drop-shadow-[0_0_12px_#e8b64c]"
           initial={false}
-          animate={revealed ? { x: "28vw", y: "-30vh", scale: 1.2 } : { x: 0, y: 0, scale: 1 }}
+          animate={revealed
+            ? { x: 86, y: -158, scale: 1.25, opacity: 1 }
+            : { x: 205 - approachProgress * 110, y: -24 * approachProgress, scale: 0.8 + approachProgress * 0.2, opacity: 0.28 + approachProgress * 0.66 }}
           transition={{ duration: reduceMotion ? 0 : 2.2, ease: "easeOut" }}
         >✦</motion.span>
         <svg className="absolute inset-x-0 bottom-0 h-[72%] w-full" viewBox="0 0 390 430" preserveAspectRatio="none" aria-hidden="true">
@@ -70,7 +89,7 @@ export function MangerScene({
                 {symbols[slot.type] ?? "✦"}
               </button>
             ) : (
-              <span key={slot.id} className={`grid aspect-square place-items-center rounded-full border border-gold/70 bg-midnight/80 text-lg text-gold shadow ${index % 3 === 1 ? "-translate-y-2" : ""}`}>
+              <span key={slot.id} aria-hidden="true" className={`grid aspect-square place-items-center rounded-full border border-gold/70 bg-midnight/80 text-lg text-gold shadow ${index % 3 === 1 ? "-translate-y-2" : ""}`}>
                 {symbols[slot.type] ?? "✦"}
               </span>
             )

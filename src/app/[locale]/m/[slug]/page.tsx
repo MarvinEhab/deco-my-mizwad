@@ -37,14 +37,14 @@ export default async function MangerPage({
   return (
     <main className="mx-auto w-full max-w-xl px-5 py-8">
       <h1 className="text-3xl font-bold">{manger.title}</h1>
-      <p className="mt-2">{mangerT("messageCount", { count: manger.messageCount })}</p>
-      <div className="my-5"><RevealCountdown revealAt={manger.revealAt.toISOString()} /></div>
+      <div className="my-5"><RevealCountdown revealAt={manger.revealAt.toISOString()} slug={manger.slug} /></div>
       <MangerExperience
         slug={manger.slug}
         slots={manger.decorationSlots}
         owner={view.isOwner}
         revealed={view.revealed}
         revealAt={manger.revealAt.toISOString()}
+        messageCount={manger.messageCount}
         initialMessages={view.isOwner && view.revealed ? view.messages ?? [] : []}
       />
       <div className="my-5"><ShareManger /></div>

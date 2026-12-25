@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { MangerScene, type DecorationSlot } from "@/components/scene/manger-scene";
 
@@ -18,6 +18,7 @@ export function MangerExperience({
   owner,
   revealed,
   revealAt,
+  messageCount: initialMessageCount,
   initialMessages,
 }: {
   slug: string;
@@ -25,24 +26,24 @@ export function MangerExperience({
   owner: boolean;
   revealed: boolean;
   revealAt: string;
+  messageCount: number;
   initialMessages: ReaderMessage[];
 }) {
   const t = useTranslations("Manger");
   const messageT = useTranslations("Message");
   const [slots, setSlots] = useState(initialSlots);
   const [messages, setMessages] = useState(initialMessages);
+  const [messageCount, setMessageCount] = useState(initialMessageCount);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [status, setStatus] = useState<string | null>(null);
-  const now = useSyncExternalStore(
-    (notify) => {
-      const timer = window.setInterval(notify, 1000);
-      return () => window.clearInterval(timer);
-    },
-    () => Date.now(),
-    () => 0,
-  );
-  const canRead = owner && (revealed || (now > 0 && now >= new Date(revealAt).getTime()));
-  const revealOpen = revealed || (now > 0 && now >= new Date(revealAt).getTime());
+  const [revealOpen, setRevealOpen] = useState(revealed);
+  const canRead = owner && revealOpen;
+
+  useEffect(() => {
+    const confirmReveal = () => setRevealOpen(true);
+    window.addEventListener("mizwad-reveal-confirmed", confirmReveal);
+    return () => window.removeEventListener("mizwad-reveal-confirmed", confirmReveal);
+  }, []);
 
   const refreshMessages = useCallback(async () => {
     if (!canRead) return;
@@ -51,17 +52,30 @@ export function MangerExperience({
     const data = (await response.json()) as { messages: ReaderMessage[] };
     setMessages(data.messages);
     setSlots(data.messages.map(({ id, decoration }) => ({ id, type: decoration })));
+    setMessageCount(data.messages.length);
   }, [canRead, slug]);
+
+  const refreshPublicSummary = useCallback(async () => {
+    const response = await fetch(`/api/m/${encodeURIComponent(slug)}`, { cache: "no-store" });
+    if (!response.ok) return;
+    const data = (await response.json()) as { messageCount: number; decorationSlots: DecorationSlot[] };
+    setMessageCount(data.messageCount);
+    setSlots(data.decorationSlots);
+  }, [slug]);
+
+  useEffect(() => {
+    const update = () => {
+      void refreshPublicSummary();
+      if (canRead) void refreshMessages();
+    };
+    window.addEventListener("mizwad-message-created", update);
+    return () => window.removeEventListener("mizwad-message-created", update);
+  }, [canRead, refreshMessages, refreshPublicSummary]);
 
   useEffect(() => {
     if (!canRead) return;
     const timer = window.setTimeout(() => void refreshMessages(), 0);
-    const update = () => void refreshMessages();
-    window.addEventListener("mizwad-message-created", update);
-    return () => {
-      window.clearTimeout(timer);
-      window.removeEventListener("mizwad-message-created", update);
-    };
+    return () => window.clearTimeout(timer);
   }, [canRead, refreshMessages]);
 
   async function action(messageId: string, method: "DELETE" | "POST") {
@@ -75,6 +89,7 @@ export function MangerExperience({
       if (method === "DELETE") {
         setMessages((current) => current.filter((message) => message.id !== messageId));
         setSlots((current) => current.filter((slot) => slot.id !== messageId));
+        setMessageCount((current) => Math.max(0, current - 1));
         setSelectedId(null);
         setStatus(t("deleted"));
       } else {
@@ -89,7 +104,9 @@ export function MangerExperience({
 
   return (
     <>
-      <MangerScene slots={slots} revealAt={revealAt} onSelect={canRead ? setSelectedId : undefined} />
+      <p className="mt-2">{t("messageCount", { count: messageCount })}</p>
+      <MangerScene slots={slots} revealAt={revealAt} revealed={revealOpen} onSelect={canRead ? setSelectedId : undefined} />
+      {revealOpen ? <blockquote dir="rtl" className="mt-5 text-center text-xl leading-9">{t("verse")}</blockquote> : null}
       {!revealOpen ? <p className="mt-3 text-center" role="status">{t("sealed")}</p> : null}
       {canRead ? (
         <section className="mt-6 grid gap-3" aria-labelledby="message-reader-heading">

@@ -7,7 +7,7 @@ describe("visitor message input", () => {
     const result = messageInputSchema.safeParse({
       senderName: "  ",
       body: "👨‍👩‍👧‍👦",
-      decoration: "star",
+      decoration: "lamb",
     });
     expect(result.success).toBe(true);
     if (result.success) expect(result.data.senderName).toBeNull();
@@ -16,7 +16,7 @@ describe("visitor message input", () => {
   it("rejects overlong text and unknown decoration values", () => {
     const overlong = "a\u0301".repeat(501);
     expect(
-      messageInputSchema.safeParse({ senderName: null, body: overlong, decoration: "star" })
+      messageInputSchema.safeParse({ senderName: null, body: overlong, decoration: "lamb" })
         .success,
     ).toBe(false);
     expect(
