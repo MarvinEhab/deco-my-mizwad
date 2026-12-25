@@ -4,7 +4,11 @@
     "create": "Create a manger",
     "manger": "Manger",
     "owner": "Owner access",
-    "privacy": "Privacy"
+    "privacy": "Privacy",
+    "tagline": "A shared Nativity manger for messages that open at the reveal.",
+    "language": "Language",
+    "switchToArabic": "العربية",
+    "switchToEnglish": "English"
   },
   "Create": {
     "name": "Manger name",

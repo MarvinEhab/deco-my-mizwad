@@ -42,6 +42,7 @@ export function MangerExperience({
     () => 0,
   );
   const canRead = owner && (revealed || (now > 0 && now >= new Date(revealAt).getTime()));
+  const revealOpen = revealed || (now > 0 && now >= new Date(revealAt).getTime());
 
   const refreshMessages = useCallback(async () => {
     if (!canRead) return;
@@ -89,6 +90,7 @@ export function MangerExperience({
   return (
     <>
       <MangerScene slots={slots} revealAt={revealAt} onSelect={canRead ? setSelectedId : undefined} />
+      {!revealOpen ? <p className="mt-3 text-center" role="status">{t("sealed")}</p> : null}
       {canRead ? (
         <section className="mt-6 grid gap-3" aria-labelledby="message-reader-heading">
           <h2 id="message-reader-heading" className="text-2xl font-semibold">{t("readMessages")}</h2>

@@ -85,6 +85,16 @@ describe("server-side message sealing", () => {
       await expect(reportMangerMessage(database, manger.id, messageId!)).resolves.toBe(messageId);
       await expect(deleteMangerMessage(database, manger.id, messageId!)).resolves.toBe(messageId);
       expect((await getMangerViewData(database, slug, token, revealAt))?.messages).toEqual([]);
+      await expect(addMangerMessage(database, {
+        mangerId: manger.id,
+        senderName: "POST_REVEAL_SENDER",
+        body: "This arrives after the reveal",
+        decoration: "leaf",
+        ipHash: "d".repeat(64),
+      })).resolves.toMatch(/^[0-9a-f-]{36}$/);
+      expect((await getMangerViewData(database, slug, token, revealAt))?.messages).toEqual([
+        expect.objectContaining({ senderName: "POST_REVEAL_SENDER", body: "This arrives after the reveal" }),
+      ]);
     } finally {
       await client.close();
     }

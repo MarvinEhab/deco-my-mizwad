@@ -4,7 +4,11 @@
     "create": "إنشاء مذود",
     "manger": "المذود",
     "owner": "دخول المالك",
-    "privacy": "الخصوصية"
+    "privacy": "الخصوصية",
+    "tagline": "مذود ميلاد مشترك تفتح فيه الرسائل في موعد الكشف.",
+    "language": "اللغة",
+    "switchToArabic": "العربية",
+    "switchToEnglish": "English"
   },
   "Create": {
     "name": "اسم المذود",
