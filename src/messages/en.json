@@ -5,5 +5,29 @@
     "manger": "Manger",
     "owner": "Owner access",
     "privacy": "Privacy"
+  },
+  "Create": {
+    "name": "Manger name",
+    "theme": "Scene theme",
+    "stable": "Stable",
+    "nightSky": "Night sky",
+    "creating": "Creating…",
+    "submit": "Create manger",
+    "created": "Manger created",
+    "publicLink": "Public manger link",
+    "ownerLink": "Private owner link",
+    "ownerLinkWarning": "Keep this private link safe. Losing the link and its cookie means you cannot recover access.",
+    "errors": {
+      "invalid-title": "Enter a name between 1 and 40 characters.",
+      "invalid-theme": "Choose an available scene theme.",
+      "database-unavailable": "The database is not configured yet.",
+      "create-failed": "The manger could not be created. Try again."
+    }
+  },
+  "Owner": {
+    "claiming": "Checking the owner link…",
+    "invalidLink": "This owner link is invalid.",
+    "claimFailed": "The link could not be verified. Try opening it again.",
+    "notFound": "This manger could not be found."
   }
 }
