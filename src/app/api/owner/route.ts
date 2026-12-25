@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { getDatabase } from "@/db/client";
 import { findMangerOwnerHash } from "@/lib/manger-service";
 import { ownerCookieName, ownerTokenMatches } from "@/lib/owner-token";
+import { readJsonBody } from "@/lib/request-body";
 
 const ownerClaimSchema = z.object({
   locale: z.enum(["ar", "en"]),
@@ -16,23 +17,10 @@ export async function POST(request: Request) {
     return Response.json({ error: "invalid-origin" }, { status: 403 });
   }
 
-  const contentLength = Number(request.headers.get("content-length") ?? 0);
-  if (contentLength > 512) {
-    return Response.json({ error: "invalid-request" }, { status: 413 });
-  }
+  const body = await readJsonBody(request, 512);
+  if (!body.ok) return Response.json({ error: "invalid-request" }, { status: body.status });
 
-  let json: unknown;
-  try {
-    const body = await request.text();
-    if (Buffer.byteLength(body, "utf8") > 512) {
-      return Response.json({ error: "invalid-request" }, { status: 413 });
-    }
-    json = JSON.parse(body) as unknown;
-  } catch {
-    return Response.json({ error: "invalid-request" }, { status: 400 });
-  }
-
-  const parsed = ownerClaimSchema.safeParse(json);
+  const parsed = ownerClaimSchema.safeParse(body.value);
   if (!parsed.success) {
     return Response.json({ error: "invalid-owner-link" }, { status: 400 });
   }

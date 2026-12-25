@@ -29,5 +29,26 @@
     "invalidLink": "This owner link is invalid.",
     "claimFailed": "The link could not be verified. Try opening it again.",
     "notFound": "This manger could not be found."
+  },
+  "Manger": {
+    "messageCount": "{count} messages",
+    "leaveTitle": "Leave a message"
+  },
+  "Message": {
+    "nameOptional": "Your name (optional)",
+    "decoration": "Choose a decoration",
+    "body": "Your message",
+    "sending": "Sending…",
+    "submit": "Send message",
+    "sent": "Your message was received. It will stay sealed until the reveal.",
+    "rateLimited": "The message limit was reached. Please try again later.",
+    "failed": "The message could not be sent. Please try again.",
+    "decorations": {
+      "star": "Star",
+      "orb": "Orb",
+      "ribbon": "Ribbon",
+      "leaf": "Leaf",
+      "candle": "Candle"
+    }
   }
 }
