@@ -310,25 +310,7 @@ Commit `.env.example`. Never commit real secrets.
 
 ---
 
-## 9. Roadmap
-
-| Dates      | Milestone                                             |
-| ---------- | ----------------------------------------------------- |
-| 26–27 Dec  | Project setup, database, create manger, leave message |
-| 28–29 Dec  | Scene, decorations, sealing, owner access             |
-| 30 Dec     | Arabic and English, reveal screen, link preview       |
-| 31 Dec     | Test on real phones and launch release 1              |
-| 1–3 Jan    | Release 2                                             |
-| 3–5 Jan    | Release 3                                             |
-| 6 Jan      | Feature freeze, rehearse the reveal                   |
-| 7 Jan      | Reveal 🌟                                             |
-| From 9 Jan | Release 4                                             |
-
-If time runs short, cut from the bottom of release 3. Never delay the launch or weaken sealing.
-
----
-
-## 10. Definition of done (MVP)
+## 9. Definition of done (MVP)
 
 - [ ] Create, share, message and reveal work on Android Chrome and iPhone Safari
 - [ ] A test proves no message content is returned before the reveal
@@ -337,7 +319,7 @@ If time runs short, cut from the bottom of release 3. Never delay the launch or 
 - [ ] Lighthouse mobile performance and accessibility are 90 or higher
 - [ ] Privacy page and report button exist
 
-## 11. Open decisions
+## 10. Open decisions
 
 The defaults below apply unless we change them.
 
@@ -347,5 +329,4 @@ The defaults below apply unless we change them.
 | Who reads messages?       | Owner only                                     |
 | Reveal timing             | Midnight Cairo time for everyone               |
 | Who checks daily content? | To be named. The fast journey waits until then |
-| Holy figures in the art?  | Not in v1                                      |
 | Domain                    | Free `*.vercel.app`                            |
