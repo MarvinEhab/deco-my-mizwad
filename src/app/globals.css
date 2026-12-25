@@ -1,0 +1,38 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+  --deco-midnight: #0f1b3d;
+  --deco-gold: #e8b64c;
+  --deco-straw: #d9a75a;
+  --deco-wood: #6b4226;
+  --deco-parchment: #f6ebd4;
+  --deco-font-heading: "Amiri", "Aref Ruqaa", serif;
+  --deco-font-body: "IBM Plex Sans Arabic", sans-serif;
+}
+
+@theme inline {
+  --color-midnight: var(--deco-midnight);
+  --color-gold: var(--deco-gold);
+  --color-straw: var(--deco-straw);
+  --color-wood: var(--deco-wood);
+  --color-parchment: var(--deco-parchment);
+  --font-heading: var(--deco-font-heading);
+  --font-sans: var(--deco-font-body);
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--deco-parchment);
+  color: var(--deco-midnight);
+  font-family: var(--deco-font-body);
+}
+
+h1 {
+  font-family: var(--deco-font-heading);
+}

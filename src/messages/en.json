@@ -1,0 +1,9 @@
+{
+  "Routes": {
+    "home": "Deco My Mizwad",
+    "create": "Create a manger",
+    "manger": "Manger",
+    "owner": "Owner access",
+    "privacy": "Privacy"
+  }
+}
