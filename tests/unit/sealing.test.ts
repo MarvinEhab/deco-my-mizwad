@@ -4,7 +4,7 @@ import { PGlite } from "@electric-sql/pglite";
 import { drizzle } from "drizzle-orm/pglite";
 import { describe, expect, it } from "vitest";
 import * as schema from "../../src/db/schema";
-import { addMangerMessage, getMangerViewData, insertManger } from "../../src/lib/manger-service";
+import { addMangerMessage, deleteMangerMessage, getMangerViewData, insertManger, reportMangerMessage } from "../../src/lib/manger-service";
 import { createOwnerToken, hashOwnerToken } from "../../src/lib/owner-token";
 
 async function applyMigrations(db: PGlite) {
@@ -80,6 +80,11 @@ describe("server-side message sealing", () => {
           body: "PRIVATE_BODY_MARKER",
         }),
       ]);
+      const messageId = ownerAfterReveal?.messages?.[0].id;
+      expect(messageId).toBeTruthy();
+      await expect(reportMangerMessage(database, manger.id, messageId!)).resolves.toBe(messageId);
+      await expect(deleteMangerMessage(database, manger.id, messageId!)).resolves.toBe(messageId);
+      expect((await getMangerViewData(database, slug, token, revealAt))?.messages).toEqual([]);
     } finally {
       await client.close();
     }

@@ -157,3 +157,28 @@ export async function addMangerMessage<TQueryResult extends PgQueryResultHKT>(
     .limit(1);
   return result?.id ?? null;
 }
+
+export async function deleteMangerMessage<TQueryResult extends PgQueryResultHKT>(
+  database: MangerDatabase<TQueryResult>,
+  mangerId: string,
+  messageId: string,
+) {
+  const [deleted] = await database
+    .delete(messages)
+    .where(sql`${messages.id} = ${messageId}::uuid AND ${messages.mangerId} = ${mangerId}::uuid`)
+    .returning({ id: messages.id });
+  return deleted?.id;
+}
+
+export async function reportMangerMessage<TQueryResult extends PgQueryResultHKT>(
+  database: MangerDatabase<TQueryResult>,
+  mangerId: string,
+  messageId: string,
+) {
+  const [reported] = await database
+    .update(messages)
+    .set({ reportCount: sql`${messages.reportCount} + 1` })
+    .where(sql`${messages.id} = ${messageId}::uuid AND ${messages.mangerId} = ${mangerId}::uuid`)
+    .returning({ id: messages.id });
+  return reported?.id;
+}

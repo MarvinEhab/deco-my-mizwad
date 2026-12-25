@@ -32,6 +32,7 @@ export function LeaveMessageForm({ slug }: LeaveMessageFormProps) {
       setSenderName("");
       setBody("");
       setStatus("sent");
+      window.dispatchEvent(new Event("mizwad-message-created"));
     } catch {
       setStatus("error");
     }

@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
+import { motion, useReducedMotion } from "motion/react";
 import { useTranslations } from "next-intl";
 
 export type DecorationSlot = { id: string; type: string };
@@ -13,8 +14,27 @@ const symbols: Record<string, string> = {
   candle: "✧",
 };
 
-export function MangerScene({ slots }: { slots: DecorationSlot[] }) {
+export function MangerScene({
+  slots,
+  revealAt,
+  onSelect,
+}: {
+  slots: DecorationSlot[];
+  revealAt: string;
+  onSelect?: (id: string) => void;
+}) {
   const t = useTranslations("Manger");
+  const messageT = useTranslations("Message");
+  const reduceMotion = useReducedMotion();
+  const now = useSyncExternalStore(
+    (notify) => {
+      const timer = window.setInterval(notify, 1000);
+      return () => window.clearInterval(timer);
+    },
+    () => Date.now(),
+    () => 0,
+  );
+  const revealed = now > 0 && now >= new Date(revealAt).getTime();
   const [page, setPage] = useState(0);
   const pageSize = 30;
   const pageCount = Math.max(1, Math.ceil(slots.length / pageSize));
@@ -25,6 +45,13 @@ export function MangerScene({ slots }: { slots: DecorationSlot[] }) {
       <div className="scene-diorama relative isolate mx-auto aspect-[4/5] w-full max-w-sm overflow-hidden rounded-[2rem] border border-gold/40 bg-[#17264b] shadow-xl" role="img" aria-label={t("scene")}>
         <div className="scene-stars absolute inset-0" aria-hidden="true" />
         <div className="scene-moon absolute start-[12%] top-[16%] size-12 rounded-full bg-gold/90 blur-[1px]" aria-hidden="true" />
+        <motion.span
+          aria-hidden="true"
+          className="absolute start-[18%] top-[44%] z-10 text-3xl text-gold drop-shadow-[0_0_12px_#e8b64c]"
+          initial={false}
+          animate={revealed ? { x: "28vw", y: "-30vh", scale: 1.2 } : { x: 0, y: 0, scale: 1 }}
+          transition={{ duration: reduceMotion ? 0 : 2.2, ease: "easeOut" }}
+        >✦</motion.span>
         <svg className="absolute inset-x-0 bottom-0 h-[72%] w-full" viewBox="0 0 390 430" preserveAspectRatio="none" aria-hidden="true">
           <path fill="#263b35" d="M0 114 74 30l70 96 82-82 85 89 79-60v357H0Z" />
           <path fill="#6b4226" d="M0 180 195 15l195 165v250H0Z" />
@@ -38,9 +65,15 @@ export function MangerScene({ slots }: { slots: DecorationSlot[] }) {
         </svg>
         <div className="pointer-events-none absolute inset-x-[18%] bottom-[17%] grid grid-cols-6 gap-2" aria-hidden="true">
           {visible.map((slot, index) => (
-            <span key={slot.id} className={`grid aspect-square place-items-center rounded-full border border-gold/70 bg-midnight/80 text-lg text-gold shadow ${index % 3 === 1 ? "-translate-y-2" : ""}`}>
-              {symbols[slot.type] ?? "✦"}
-            </span>
+            onSelect ? (
+              <button key={slot.id} type="button" onClick={() => onSelect(slot.id)} aria-label={messageT(`decorations.${slot.type}`)} className={`grid aspect-square place-items-center rounded-full border border-gold/70 bg-midnight/80 text-lg text-gold shadow focus-visible:outline focus-visible:outline-2 focus-visible:outline-white ${index % 3 === 1 ? "-translate-y-2" : ""}`}>
+                {symbols[slot.type] ?? "✦"}
+              </button>
+            ) : (
+              <span key={slot.id} className={`grid aspect-square place-items-center rounded-full border border-gold/70 bg-midnight/80 text-lg text-gold shadow ${index % 3 === 1 ? "-translate-y-2" : ""}`}>
+                {symbols[slot.type] ?? "✦"}
+              </span>
+            )
           ))}
         </div>
         <p className="absolute inset-x-0 bottom-2 text-center text-xs text-parchment">{t("scene")}</p>

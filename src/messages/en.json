@@ -48,6 +48,7 @@
     "verse": "",
     "readMessages": "Read messages",
     "messageList": "All messages",
+    "emptyMessages": "No messages yet.",
     "anonymous": "Anonymous",
     "delete": "Delete message",
     "report": "Report message",

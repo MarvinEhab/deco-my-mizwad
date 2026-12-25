@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import { getTranslations } from "next-intl/server";
 import { getDatabase } from "@/db/client";
-import { getMangerSummary } from "@/lib/manger-service";
+import { getMangerViewData } from "@/lib/manger-service";
+import { ownerCookieName } from "@/lib/owner-token";
 import { LeaveMessageForm } from "@/components/ui/leave-message-form";
-import { MangerScene } from "@/components/scene/manger-scene";
+import { MangerExperience } from "@/components/ui/manger-experience";
 import { RevealCountdown } from "@/components/scene/reveal-countdown";
 import { ShareManger } from "@/components/ui/share-manger";
 
@@ -20,7 +22,9 @@ export default async function MangerPage({
   const t = await getTranslations("Routes");
   const mangerT = await getTranslations("Manger");
   const database = getDatabase();
-  const manger = database ? await getMangerSummary(database, slug) : undefined;
+  const ownerToken = (await cookies()).get(ownerCookieName(slug))?.value;
+  const view = database ? await getMangerViewData(database, slug, ownerToken) : undefined;
+  const manger = view?.manger;
 
   if (!database || !manger) {
     return (
@@ -35,7 +39,14 @@ export default async function MangerPage({
       <h1 className="text-3xl font-bold">{manger.title}</h1>
       <p className="mt-2">{mangerT("messageCount", { count: manger.messageCount })}</p>
       <div className="my-5"><RevealCountdown revealAt={manger.revealAt.toISOString()} /></div>
-      <MangerScene slots={manger.decorationSlots} />
+      <MangerExperience
+        slug={manger.slug}
+        slots={manger.decorationSlots}
+        owner={view.isOwner}
+        revealed={view.revealed}
+        revealAt={manger.revealAt.toISOString()}
+        initialMessages={view.isOwner && view.revealed ? view.messages ?? [] : []}
+      />
       <div className="my-5"><ShareManger /></div>
       <section className="mt-8 grid gap-4" aria-labelledby="leave-message-title">
         <h2 id="leave-message-title" className="text-2xl font-semibold">
