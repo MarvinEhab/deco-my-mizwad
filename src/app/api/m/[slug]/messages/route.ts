@@ -1,11 +1,35 @@
 import { z } from "zod";
+import { cookies } from "next/headers";
 import { getDatabase } from "@/db/client";
-import { addMangerMessage, getMangerSummary } from "@/lib/manger-service";
+import { addMangerMessage, getMangerSummary, getMangerViewData } from "@/lib/manger-service";
 import { messageInputSchema } from "@/lib/manger-input";
 import { clientIpFromHeaders, hashClientIp } from "@/lib/ip-hash";
 import { readJsonBody } from "@/lib/request-body";
+import { ownerCookieName } from "@/lib/owner-token";
 
 const paramsSchema = z.object({ slug: z.string().regex(/^[A-Za-z0-9_-]{16}$/) });
+
+export async function GET(
+  request: Request,
+  context: { params: Promise<{ slug: string }> },
+) {
+  const params = paramsSchema.safeParse(await context.params);
+  if (!params.success) return Response.json({ error: "not-found" }, { status: 404 });
+  const database = getDatabase();
+  if (!database) return Response.json({ error: "database-unavailable" }, { status: 503 });
+
+  const cookieStore = await cookies();
+  const token = cookieStore.get(ownerCookieName(params.data.slug))?.value;
+  const view = await getMangerViewData(database, params.data.slug, token);
+  if (!view) return Response.json({ error: "not-found" }, { status: 404 });
+  if (!view.isOwner) return Response.json({ error: "owner-only" }, { status: 403 });
+  if (!view.revealed) return Response.json({ error: "sealed" }, { status: 423 });
+
+  return Response.json(
+    { messages: view.messages ?? [] },
+    { headers: { "cache-control": "private, no-store" } },
+  );
+}
 
 export async function POST(
   request: Request,

@@ -3,6 +3,7 @@ import type { PgDatabase } from "drizzle-orm/pg-core";
 import type { PgQueryResultHKT } from "drizzle-orm/pg-core/session";
 import * as schema from "@/db/schema";
 import { mangers, messages } from "@/db/schema";
+import { ownerTokenMatches } from "@/lib/owner-token";
 
 export type MangerDatabase<TQueryResult extends PgQueryResultHKT> = PgDatabase<
   TQueryResult,
@@ -50,6 +51,21 @@ export type MangerSummary = {
   decorationTypes: string[];
 };
 
+export type RevealedMessage = {
+  id: string;
+  senderName: string | null;
+  body: string;
+  decoration: string;
+  createdAt: Date;
+};
+
+export type MangerViewData = {
+  manger: MangerSummary;
+  isOwner: boolean;
+  revealed: boolean;
+  messages: RevealedMessage[] | null;
+};
+
 export async function getMangerSummary<TQueryResult extends PgQueryResultHKT>(
   database: MangerDatabase<TQueryResult>,
   slug: string,
@@ -75,6 +91,38 @@ export async function getMangerSummary<TQueryResult extends PgQueryResultHKT>(
     .groupBy(mangers.id)
     .limit(1);
   return summary;
+}
+
+export async function getMangerViewData<TQueryResult extends PgQueryResultHKT>(
+  database: MangerDatabase<TQueryResult>,
+  slug: string,
+  ownerToken: string | undefined,
+  now = new Date(),
+): Promise<MangerViewData | undefined> {
+  const manger = await getMangerSummary(database, slug);
+  if (!manger) return undefined;
+
+  const storedHash = await findMangerOwnerHash(database, slug);
+  const isOwner = Boolean(ownerToken && storedHash && ownerTokenMatches(ownerToken, storedHash));
+  const revealed = now.getTime() >= manger.revealAt.getTime();
+
+  if (!isOwner || !revealed) {
+    return { manger, isOwner, revealed, messages: null };
+  }
+
+  const revealedMessages = await database
+    .select({
+      id: messages.id,
+      senderName: messages.senderName,
+      body: messages.body,
+      decoration: messages.decoration,
+      createdAt: messages.createdAt,
+    })
+    .from(messages)
+    .where(eq(messages.mangerId, manger.id))
+    .orderBy(messages.createdAt);
+
+  return { manger, isOwner, revealed, messages: revealedMessages };
 }
 
 export async function addMangerMessage<TQueryResult extends PgQueryResultHKT>(
